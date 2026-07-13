@@ -11,8 +11,11 @@
 backup/*.mp4
 backup/*.MP4
 
-# Config files with sensitive data (if needed)
+# Config files with sensitive data
 # config.js
+.env
+.env.local
+.env.*.local
 
 # Database files
 *.db
@@ -24,3 +27,58 @@ backup/*.MP4
 # Temporary files
 *.tmp
 *.temp
+
+# ── Not part of contentsCreation repo (other projects / nested repos) ──
+# Nested git repos
+mystorecluade/
+headsup/
+# Other unrelated projects living under the same htdocs
+myfinance/
+financeWebsite/
+insightslm/
+insights-lm-public-main/
+listen-customers/
+luxapp/
+marketing/
+remotion/
+romad/
+dmmscam/
+grandpawebsite/
+checkit/
+autoblog/
+blogautomation/
+workflow-automation/
+training/
+training-vn/
+my_contents/
+common/
+outputs/
+ProjectRoot/
+Projects/
+api_respond_test/
+
+# Secrets / env backups
+config.php
+.env.website.backup
+
+# Legacy / experimental root index variants
+absolute_path_index.php
+railway_index.php
+railway_compatible_index.php
+simple_html_index.php
+original_index.php
+error_check.php
+git_sync.sh
+slack_webhook_test.py
+
+# Editor / backup artifacts
+*.bak
+*.temp_backup
+
+# Broken symlink to external dir
+financeWebsite
+
+# Large / unrelated backups (not website source)
+backup/IRreport/
+backup/cameraon/
+backup/myFinance_claude/

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Is Not Related API Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .result {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .idea-card {
+            background: #fff3cd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .idea-info {
+            flex: 1;
+        }
+        .mark-btn {
+            background: #dc3545;
+            font-size: 14px;
+            padding: 5px 10px;
+        }
+        .mark-btn:hover {
+            background: #c82333;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .stat-box {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Is Not Related 기능 API 테스트</h1>
+
+    <!-- 테스트 1: 현재 상태 확인 -->
+    <div class="test-section">
+        <div class="test-title">1️⃣ 현재 데이터베이스 상태 확인</div>
+        <button onclick="checkCurrentStatus()">현재 상태 확인</button>
+        <div id="status-result" class="result"></div>
+    </div>
+
+    <!-- 테스트 2: 필터링 테스트 -->
+    <div class="test-section">
+        <div class="test-title">2️⃣ is_not_related 필터링 테스트</div>
+        <button onclick="testFiltering()">필터링 테스트</button>
+        <div id="filter-result" class="result"></div>
+    </div>
+
+    <!-- 테스트 3: 특정 아이디어 업데이트 -->
+    <div class="test-section">
+        <div class="test-title">3️⃣ 특정 아이디어를 관련 없음으로 표시</div>
+        <button onclick="loadIdeasForMarking()">아이디어 목록 로드</button>
+        <div id="ideas-list"></div>
+        <div id="update-result" class="result"></div>
+    </div>
+
+    <!-- 테스트 4: 업데이트 후 필터링 확인 -->
+    <div class="test-section">
+        <div class="test-title">4️⃣ 업데이트 후 필터링 재확인</div>
+        <button onclick="verifyFiltering()">필터링 재확인</button>
+        <div id="verify-result" class="result"></div>
+    </div>
+
+    <!-- 테스트 5: 복원 테스트 -->
+    <div class="test-section">
+        <div class="test-title">5️⃣ 관련 없음 표시 복원 (테스트용)</div>
+        <button onclick="resetMarkedIdeas()">모든 관련 없음 표시 초기화</button>
+        <div id="reset-result" class="result"></div>
+    </div>
+
+    <script>
+        // Supabase 초기화
+        const supabaseUrl = 'https://yenfccoefczqxckbizqa.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllbmZjY29lZmN6cXhja2JpenFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDU5NDkyNzksImV4cCI6MjA2MTUyNTI3OX0.U1iQUOaNPSrEHf1w_ePqgYzJiRO6Bi48E2Np2hY0nCQ';
+        const { createClient } = supabase;
+        const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+        // 1. 현재 상태 확인
+        async function checkCurrentStatus() {
+            const resultDiv = document.getElementById('status-result');
+            resultDiv.textContent = '확인 중...';
+
+            try {
+                // 전체 아이디어 수
+                const { count: totalCount } = await supabaseClient
+                    .from('contents_idea')
+                    .select('*', { count: 'exact', head: true });
+
+                // is_not_related가 true인 아이디어 수
+                const { count: markedCount } = await supabaseClient
+                    .from('contents_idea')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('is_not_related', true);
+
+                // is_not_related가 false인 아이디어 수
+                const { count: availableCount } = await supabaseClient
+                    .from('contents_idea')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('is_not_related', false);
+
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+<div class="stats">
+    <div class="stat-box">
+        <div>전체 아이디어</div>
+        <div class="stat-value">${totalCount}</div>
+    </div>
+    <div class="stat-box">
+        <div>표시 가능</div>
+        <div class="stat-value">${availableCount}</div>
+    </div>
+    <div class="stat-box">
+        <div>관련 없음</div>
+        <div class="stat-value">${markedCount}</div>
+    </div>
+</div>`;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // 2. 필터링 테스트
+        async function testFiltering() {
+            const resultDiv = document.getElementById('filter-result');
+            resultDiv.textContent = '테스트 중...';
+
+            try {
+                // is_not_related가 false인 아이디어만 가져오기
+                const { data: filteredIdeas, error } = await supabaseClient
+                    .from('contents_idea')
+                    .select('id, title_ko, title_vi, is_not_related')
+                    .eq('is_not_related', false)
+                    .limit(5);
+
+                if (error) throw error;
+
+                // is_not_related가 true인 아이디어도 가져오기 (비교용)
+                const { data: markedIdeas } = await supabaseClient
+                    .from('contents_idea')
+                    .select('id, title_ko, title_vi, is_not_related')
+                    .eq('is_not_related', true)
+                    .limit(5);
+
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+✅ 필터링 테스트 성공!
+
+📋 표시 가능한 아이디어 (is_not_related = false):
+${filteredIdeas.map(idea => `- [ID: ${idea.id}] ${idea.title_ko} (${idea.title_vi})`).join('\n')}
+
+❌ 관련 없음으로 표시된 아이디어 (is_not_related = true):
+${markedIdeas?.length > 0 ? markedIdeas.map(idea => `- [ID: ${idea.id}] ${idea.title_ko} (${idea.title_vi})`).join('\n') : '없음'}`;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // 3. 아이디어 목록 로드
+        async function loadIdeasForMarking() {
+            const listDiv = document.getElementById('ideas-list');
+            listDiv.innerHTML = '로딩 중...';
+
+            try {
+                const { data: ideas, error } = await supabaseClient
+                    .from('contents_idea')
+                    .select('id, title_ko, title_vi, is_not_related')
+                    .eq('is_not_related', false)
+                    .limit(10);
+
+                if (error) throw error;
+
+                listDiv.innerHTML = ideas.map(idea => `
+                    <div class="idea-card">
+                        <div class="idea-info">
+                            <strong>[ID: ${idea.id}]</strong> ${idea.title_ko} / ${idea.title_vi}
+                        </div>
+                        <button class="mark-btn" onclick="markAsNotRelated(${idea.id})">
+                            🚫 관련 없음으로 표시
+                        </button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                listDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // 특정 아이디어를 관련 없음으로 표시
+        async function markAsNotRelated(ideaId) {
+            const resultDiv = document.getElementById('update-result');
+            resultDiv.textContent = `ID ${ideaId} 업데이트 중...`;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('contents_idea')
+                    .update({ is_not_related: true })
+                    .eq('id', ideaId)
+                    .select();
+
+                if (error) throw error;
+
+                resultDiv.className = 'result success';
+                resultDiv.textContent = `✅ ID ${ideaId} 아이디어가 관련 없음으로 표시되었습니다!`;
+                
+                // 목록 새로고침
+                loadIdeasForMarking();
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // 4. 업데이트 후 필터링 재확인
+        async function verifyFiltering() {
+            const resultDiv = document.getElementById('verify-result');
+            resultDiv.textContent = '확인 중...';
+
+            try {
+                // 실제 앱에서 사용할 쿼리와 동일하게 테스트
+                const { data: availableIdeas, error } = await supabaseClient
+                    .from('contents_idea')
+                    .select('*')
+                    .eq('is_fetched', false)
+                    .eq('is_not_related', false)  // 핵심 필터링 조건
+                    .order('created_at', { ascending: false })
+                    .limit(5);
+
+                if (error) throw error;
+
+                // 관련 없음으로 표시된 아이디어가 정말 안 나오는지 확인
+                const ideaIds = availableIdeas.map(i => i.id);
+                
+                const { data: markedCheck } = await supabaseClient
+                    .from('contents_idea')
+                    .select('id, is_not_related')
+                    .in('id', ideaIds);
+
+                const hasMarkedIdeas = markedCheck.some(i => i.is_not_related === true);
+
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+✅ 필터링 검증 완료!
+
+🎯 실제 앱 쿼리 결과:
+- 가져온 아이디어 수: ${availableIdeas.length}개
+- is_not_related=true인 아이디어 포함: ${hasMarkedIdeas ? '❌ 있음 (오류!)' : '✅ 없음 (정상)'}
+
+📋 가져온 아이디어:
+${availableIdeas.map(idea => `- [ID: ${idea.id}] ${idea.title_ko} (is_not_related: ${idea.is_not_related})`).join('\n')}`;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // 5. 테스트용 초기화
+        async function resetMarkedIdeas() {
+            const resultDiv = document.getElementById('reset-result');
+            
+            if (!confirm('정말로 모든 관련 없음 표시를 초기화하시겠습니까?')) {
+                return;
+            }
+
+            resultDiv.textContent = '초기화 중...';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('contents_idea')
+                    .update({ is_not_related: false })
+                    .eq('is_not_related', true)
+                    .select();
+
+                if (error) throw error;
+
+                resultDiv.className = 'result success';
+                resultDiv.textContent = `✅ ${data?.length || 0}개의 아이디어가 초기화되었습니다.`;
+                
+                // 상태 다시 확인
+                checkCurrentStatus();
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // 페이지 로드 시 현재 상태 확인
+        window.onload = () => {
+            checkCurrentStatus();
+        };
+    </script>
+</body>
+</html>

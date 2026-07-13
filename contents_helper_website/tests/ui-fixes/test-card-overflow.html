@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Card Overflow Fix</title>
+    <link rel="stylesheet" href="../../style.css">
+    <style>
+        body {
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        h2 {
+            margin: 2rem 0 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>카드 Overflow 수정 테스트</h1>
+        
+        <h2>수정 전 (문제 재현)</h2>
+        <div class="test-grid">
+            <!-- 일반 카드 -->
+            <div class="idea-card">
+                <div class="idea-card-header">
+                    <div class="idea-card-summary">
+                        <div class="idea-category">
+                            📸 photo_tips_variations
+                        </div>
+                        <h3 class="idea-title">Y2K style master guide</h3>
+                        <p class="idea-subtitle">Y2K 스타일 마스터</p>
+                    </div>
+                    <div class="expand-icon">
+                        <span class="expand-arrow">▼</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 선택된 카드 (문제 있음) -->
+            <div class="idea-card choosen" style="overflow: visible;">
+                <div class="choosen-badge" style="position: absolute; top: -12px; left: 20px;">
+                    🎯 Ý tưởng đã chọn
+                </div>
+                <div class="idea-card-header">
+                    <div class="idea-card-summary">
+                        <div class="idea-category">
+                            📝 thông tin 👤
+                        </div>
+                        <h3 class="idea-title">Tạo dáng hài hước để ảnh viral</h3>
+                        <p class="idea-subtitle">웃긴 사진 찍는법</p>
+                    </div>
+                    <div class="expand-icon">
+                        <span class="expand-arrow">▼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>수정 후 (개선된 버전)</h2>
+        <div class="test-grid">
+            <!-- 일반 카드 -->
+            <div class="idea-card">
+                <div class="idea-card-header">
+                    <div class="idea-card-summary">
+                        <div class="idea-category">
+                            📸 photo_tips_variations
+                        </div>
+                        <h3 class="idea-title">Y2K style master guide</h3>
+                        <p class="idea-subtitle">Y2K 스타일 마스터</p>
+                    </div>
+                    <div class="expand-icon">
+                        <span class="expand-arrow">▼</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 선택된 카드 (수정됨) -->
+            <div class="idea-card choosen">
+                <div class="idea-card-header">
+                    <div class="idea-card-summary">
+                        <div class="choosen-badge">🎯 Ý tưởng đã chọn</div>
+                        <div class="idea-category">
+                            📝 thông tin 👤
+                        </div>
+                        <h3 class="idea-title">Tạo dáng hài hước để ảnh viral</h3>
+                        <p class="idea-subtitle">웃긴 사진 찍는법</p>
+                        <p class="idea-hook">📢 TAO DÁNG NGÁU NHƯNG LẠI BỊ CỤC! 😂</p>
+                    </div>
+                    <div class="expand-icon">
+                        <span class="expand-arrow">▼</span>
+                    </div>
+                </div>
+                <div class="idea-card-details" style="display: block;">
+                    <div class="idea-info">
+                        <p><strong>Cảm xúc:</strong> vui vẻ 😊</p>
+                        <p><strong>Đối tượng:</strong> Nhóm bạn trẻ thích vui vẻ, không ngại làm ngố</p>
+                        <p><strong>Người tạo:</strong> Jin Lee</p>
+                    </div>
+                    <div class="viral-tags">
+                        <span class="viral-tag">#creative</span>
+                        <span class="viral-tag">#information</span>
+                    </div>
+                    <div class="idea-footer">
+                        <span class="idea-points">⭐ +1 điểm</span>
+                    </div>
+                    <div class="idea-actions">
+                        <button class="btn btn-remove">❌ Ẩn ý tưởng</button>
+                        <button class="btn btn-select">✅ Chọn ngay →</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 또 다른 선택된 카드 -->
+            <div class="idea-card choosen">
+                <div class="idea-card-header">
+                    <div class="idea-card-summary">
+                        <div class="choosen-badge">🎯 Ý tưởng đã chọn</div>
+                        <div class="idea-category">
+                            🎮 staff_job_reveal
+                        </div>
+                        <h3 class="idea-title">Bí mật trò chơi oẩn tù tì với khách</h3>
+                        <p class="idea-subtitle">손님과 가위바위보 게임의 비밀</p>
+                        <p class="idea-hook">📢 NHÂN VIÊN CHƠI OẨN TÙ TÌ - ĐƯỢC TRẢ LƯƠNG??? 🎮</p>
+                    </div>
+                    <div class="expand-icon">
+                        <span class="expand-arrow">▼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>모바일 뷰 시뮬레이션 (375px)</h2>
+        <div style="max-width: 375px; margin: 0 auto; background: white; padding: 10px; border: 1px solid #ddd;">
+            <div class="idea-card choosen">
+                <div class="idea-card-header">
+                    <div class="idea-card-summary">
+                        <div class="choosen-badge">🎯 Ý tưởng đã chọn</div>
+                        <div class="idea-category">
+                            📝 thông tin 👤
+                        </div>
+                        <h3 class="idea-title">Tạo dáng hài hước để ảnh viral</h3>
+                        <p class="idea-subtitle">웃긴 사진 찍는법</p>
+                    </div>
+                    <div class="expand-icon">
+                        <span class="expand-arrow">▼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
