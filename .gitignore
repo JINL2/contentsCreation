@@ -75,6 +75,9 @@ slack_webhook_test.py
 *.bak
 *.temp_backup
 
+# Codex agent worktrees (embedded checkouts of other repos)
+.codex-worktrees/
+
 # Broken symlink to external dir
 financeWebsite
 
